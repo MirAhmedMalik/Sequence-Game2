@@ -261,7 +261,7 @@ document.addEventListener('DOMContentLoaded', () => {
   // ─── Rematch ───
   document.getElementById('btn-rematch').addEventListener('click', () => {
     socket.emit('rematch', roomCode, (res) => {
-      if (!res || !res.ok) showToast('Rematch failed — only host can rematch.', 'warn');
+      if (!res || !res.ok) showToast('Rematch failed — try again.', 'warn');
     });
   });
 });
@@ -342,7 +342,7 @@ function updateLobbyUI(roomState) {
     };
   }
 
-  if (isHost && roomState.players.length >= 2)
+  if (roomState.players.length >= 2)
     startBtn.classList.remove('hidden');
   else
     startBtn.classList.add('hidden');

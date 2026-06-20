@@ -55,10 +55,10 @@ io.on('connection', (socket) => {
     callback({ success: true, roomCode, state: getRoomState(roomCode) });
   });
 
-  // ─── Start game (host only) ───
+  // ─── Start game (any room member) ───
   socket.on('startGame', (roomCode) => {
     const room = activeRooms.get(roomCode);
-    if (room && room.host === socket.id) {
+    if (room && room.players.some(p => p.id === socket.id)) {
       if (startGame(roomCode)) {
         io.to(roomCode).emit('gameStarted');
         broadcastGameState(io, roomCode);
@@ -78,11 +78,11 @@ io.on('connection', (socket) => {
     if (callback) callback(res);
   });
 
-  // ─── Rematch (host only) ───
+  // ─── Rematch (any room member) ───
   socket.on('rematch', (roomCode, callback) => {
     const room = activeRooms.get(roomCode);
-    if (!room || room.host !== socket.id) {
-      return callback && callback({ ok: false, error: 'Only host can rematch' });
+    if (!room || !room.players.some(p => p.id === socket.id)) {
+      return callback && callback({ ok: false, error: 'You are not in this room' });
     }
     rematch(roomCode);
     startGame(roomCode);
